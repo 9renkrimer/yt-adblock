@@ -1,0 +1,22 @@
+[package]
+name = "ytadblock"
+version = "0.1.0"
+description = "m.youtube.com viewer with ad blocking"
+authors = ["Personal use"]
+edition = "2021"
+
+[lib]
+name = "ytadblock_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+adblock-core = { path = "../adblock-core" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"

@@ -1,0 +1,8 @@
+[package]
+name = "adblock-core"
+version = "0.1.0"
+edition = "2021"
+description = "Adblock rules and injected script for YT Adblock"
+
+[dependencies]
+adblock = "0.14"

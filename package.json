@@ -1,0 +1,14 @@
+{
+  "name": "yt-adblock",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Android app that plays m.youtube.com in a Tauri WebView and blocks ads.",
+  "scripts": {
+    "tauri": "tauri",
+    "android:init": "tauri android init --ci --skip-targets-install",
+    "android:build": "tauri android build --debug --apk --target aarch64"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
