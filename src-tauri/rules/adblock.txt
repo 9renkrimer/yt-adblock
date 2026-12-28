@@ -1,0 +1,32 @@
+! Ad blocking rules for YT Adblock (personal use).
+! This is a standard Adblock Plus filter list. One rule per line.
+! Rust loads this file with the `adblock` crate and checks every WebView
+! request against it before the request goes to the network.
+!
+! Ad networks
+||doubleclick.net^
+||googleadservices.com^
+||googlesyndication.com^
+||googleads.g.doubleclick.net^
+||static.doubleclick.net^
+||adservice.google.com^
+||pagead2.googlesyndication.com^
+!
+! YouTube ad endpoints
+||youtube.com/pagead/
+||youtube.com/ptracking
+||youtube.com/api/stats/ads
+||youtube.com/get_midroll_info
+||youtube.com/get_video_info?*adformat=
+||youtube.com/youtubei/v1/player/ad_break
+!
+! Mobile YouTube ad endpoints
+||m.youtube.com/pagead/
+||m.youtube.com/ptracking
+||m.youtube.com/api/stats/ads
+||m.youtube.com/get_midroll_info
+!
+! Ad video streams. Normal videos do not carry these parameters.
+||googlevideo.com/videoplayback*adformat=
+||googlevideo.com/videoplayback*ctier=L
+||googlevideo.com/initplayback?*adformat=
