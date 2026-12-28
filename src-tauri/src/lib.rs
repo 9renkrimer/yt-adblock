@@ -7,14 +7,41 @@ pub fn run() {
 
     tauri::Builder::default()
         .setup(move |app| {
-            // The window loads m.youtube.com directly. Tauri injects `script`
-            // at document start on every top-level navigation, including
-            // full page loads and hard reloads.
-            let url: tauri::Url = "https://m.youtube.com/".parse().expect("valid YouTube URL");
-            tauri::WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
-                .title("YouTube")
-                .initialization_script(script)
-                .build()?;
+            // Build the main window from `app.windows[0]` in tauri.conf.json,
+            // with the external URL and the injected script. Building from the
+            // config is the supported path on Android.
+            let config = app
+                .config()
+                .app
+                .windows
+                .first()
+                .cloned()
+                .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "no window config"))?;
+
+            let url: tauri::Url = "https://m.youtube.com/"
+                .parse()
+                .expect("valid YouTube URL");
+
+            let mut youtube = config.clone();
+            youtube.create = false;
+            youtube.url = WebviewUrl::External(url);
+
+            let built = tauri::WebviewWindowBuilder::from_config(app.handle(), &youtube)
+                .and_then(|builder| builder.initialization_script(script.clone()).build());
+
+            if built.is_ok() {
+                return Ok(());
+            }
+
+            // Never exit on a window error: show the bundled page instead, so
+            // the app stays open and the error is visible.
+            let err = built.err().map(|e| e.to_string()).unwrap_or_default();
+            eprintln!("YTAdblock: could not open m.youtube.com: {err}");
+
+            let mut fallback = config;
+            fallback.create = false;
+            fallback.url = WebviewUrl::App("index.html".into());
+            tauri::WebviewWindowBuilder::from_config(app.handle(), &fallback)?.build()?;
             Ok(())
         })
         .run(tauri::generate_context!())
@@ -47,10 +74,11 @@ mod android_jni {
             Ok(value) => value.into(),
             Err(_) => return 0,
         };
-        if adblock_core::should_block(&url, &source_url) {
-            1
-        } else {
-            0
+        // A panic must not cross the FFI boundary: that aborts the app.
+        let blocked = std::panic::catch_unwind(|| adblock_core::should_block(&url, &source_url));
+        match blocked {
+            Ok(true) => 1,
+            _ => 0,
         }
     }
 }
