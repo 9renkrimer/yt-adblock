@@ -19,7 +19,32 @@ and blocks video ads and ad boxes.
   - `src-tauri/rules/adblock.txt`: network block rules in Adblock Plus syntax.
 - **Back button**: Tauri's Android back callback uses the WebView history, so
   Back goes back inside YouTube. In fullscreen, Back leaves fullscreen first.
-- **GitHub Actions** builds a debug APK and uploads it as an artifact.
+- **GitHub Actions** builds a debug APK. A tag that starts with `v` publishes
+  a GitHub release with the APK attached.
+
+## Download the app
+
+Open the [Releases](../../releases) page and download the newest
+`yt-adblock-v*-arm64-debug.apk` file. The APK is for ARM64 phones and is
+signed with a debug key, not a store key.
+
+1. Uninstall any older YT Adblock app first. Each build uses a new debug key,
+   so Android blocks the update on top of an old install.
+2. Open the APK on the phone and allow "install unknown apps".
+3. Install and open **YT Adblock**.
+
+## Make a new release
+
+The workflow publishes a release when you push a tag that starts with `v`:
+
+```bash
+# set the same version in src-tauri/tauri.conf.json first
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub Actions builds the APK, creates the release for that tag, and attaches
+`yt-adblock-v0.1.0-arm64-debug.apk` to it.
 
 ## Build the APK
 
